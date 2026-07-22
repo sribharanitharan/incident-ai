@@ -1,0 +1,92 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: incident-platform
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/incident_db
+    username: incident_user
+    password: incident_pass
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: public
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  # Spring AI — OpenAI Configuration
+  # To use Google Gemini, replace with spring.ai.vertex.ai.gemini.* properties
+  ai:
+    openai:
+      api-key: ${SPRING_AI_OPENAI_API_KEY:sk-placeholder-replace-with-real-key}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.7
+          max-tokens: 2048
+    # Uncomment to use Google Gemini instead:
+    # vertex:
+    #   ai:
+    #     gemini:
+    #       project-id: your-gcp-project-id
+    #       location: us-central1
+    #       chat:
+    #         options:
+    #           model: gemini-1.5-flash
+
+# JWT Configuration
+app:
+  jwt:
+    secret: ${JWT_SECRET:your-super-secret-jwt-key-change-in-production-min-32-chars!!}
+    expiration-ms: 86400000 # 24 hours
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  redis:
+    dashboard-cache-ttl: 60 # seconds
+    rate-limit-window: 60   # seconds
+    rate-limit-max: 100     # max requests per window
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.incident: DEBUG
+    org.springframework.security: WARN
+    org.springframework.ai: INFO
